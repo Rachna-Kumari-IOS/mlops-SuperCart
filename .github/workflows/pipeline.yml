@@ -1,0 +1,34 @@
+
+name: Sales Forecast Pipeline
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Dependencies
+        run: pip install -r requirements.txt
+
+      - name: Data Preparation
+        run: python data_preparation.py
+
+      - name: Train Model
+        run: python train.py
+
+      - name: Evaluate Model
+        run: python evaluate.py
+
+      - name: Deploy
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: python deploy.py
